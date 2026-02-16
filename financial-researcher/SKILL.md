@@ -1,6 +1,6 @@
 ---
 name: financial-researcher
-description: Professional-grade autonomous financial analyst leveraging 7 legendary investor perspectives (Buffett, Graham, Lynch, Wood, Soros, Dalio, Burry). Features Python processing layer for institutional-grade composite scores (Piotroski, Altman, Beneish). Guided by DRIVER methodology. For internal use - provides bold, forward-looking analysis.
+description: Professional-grade autonomous financial analyst leveraging 9 legendary investor perspectives (Buffett, Graham, Lynch, Wood, Soros, Dalio, Burry, Simons, Shiller). Features Python processing layer for institutional-grade composite scores (Piotroski, Altman, Beneish). Guided by DRIVER methodology. For internal use - provides bold, forward-looking analysis.
 version: 2.0.0
 ---
 
@@ -25,7 +25,7 @@ This skill operates in two modes and follows the DRIVER methodology:
 │  USER: /financial-researcher {TICKER}                       │
 ├─────────────────────────────────────────────────────────────┤
 │  1. MODE SELECTION                                          │
-│     └─> Quick lookup OR Full 7-guru analysis                │
+│     └─> Quick lookup OR Full 9-guru analysis                │
 ├─────────────────────────────────────────────────────────────┤
 │  2. [DISCOVER] - Data Fetching                              │
 │     ├─> Calculate data union based on mode                  │
@@ -44,7 +44,7 @@ This skill operates in two modes and follows the DRIVER methodology:
 │     └─> Prepare dispatch parameters                         │
 ├─────────────────────────────────────────────────────────────┤
 │  5. [IMPLEMENT] - Expert Dispatch (Full mode only)          │
-│     └─> Spawn 7 Task subagents IN PARALLEL                  │
+│     └─> Spawn 9 Task subagents IN PARALLEL                  │
 ├─────────────────────────────────────────────────────────────┤
 │  6. [VALIDATE] - Cross-Check                                │
 │     └─> Verify all expert outputs, log failures             │
@@ -82,7 +82,7 @@ options:
   - label: "Quick lookup"
     description: "Key metrics and fundamentals only (~30 seconds)"
   - label: "Full analysis"
-    description: "All 7 guru perspectives + consolidation (~3-5 minutes)"
+    description: "All 9 guru perspectives + consolidation (~3-5 minutes)"
 ```
 
 ### 1.3 Mode Comparison
@@ -90,8 +90,8 @@ options:
 | Aspect | Quick Mode | Full Mode |
 |--------|------------|-----------|
 | **Data Fetched** | Metrics, prices, company_facts | ALL data for all experts |
-| **Expert Analyses** | None | All 7 gurus in parallel |
-| **13-F Holdings** | None | 5 investors |
+| **Expert Analyses** | None | All 9 gurus in parallel |
+| **13-F Holdings** | None | 6 investors |
 | **News/Search** | Basic context | Finance + news + risk searches |
 | **Output** | Simple metrics table | Full report with all analyses |
 | **Approximate Time** | 30 seconds | 3-5 minutes |
@@ -105,28 +105,33 @@ options:
 Each expert needs specific data. Fetch the UNION once, then route SUBSETS to each expert.
 
 ```
-┌─────────────────┬────┬────┬────┬────┬────┬────┬────┐
-│ Data Type       │ WB │ BG │ PL │ CW │ GS │ RD │ MB │
-├─────────────────┼────┼────┼────┼────┼────┼────┼────┤
-│ income_statements│ ✓  │ ✓  │ ✓  │ ✓  │    │    │ ✓  │
-│ balance_sheets  │ ✓  │ ✓  │ ✓  │ ✓  │    │ ✓  │ ✓  │
-│ cash_flows      │ ✓  │ ✓  │ ✓  │ ✓  │    │ ✓  │ ✓  │
-│ financial_metrics│ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │
-│ company_facts   │ ✓  │    │ ✓  │ ✓  │    │    │ ✓  │
-│ prices          │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │
-│ insider_trades  │ ✓  │    │ ✓  │    │    │    │ ✓  │
-│ sec_filings     │ ✓  │ ✓  │ ✓  │ ✓  │    │ ✓  │ ✓  │
-│ 13f_berkshire   │ ✓  │    │    │    │    │    │    │
-│ 13f_ark         │    │    │    │ ✓  │    │    │    │
-│ 13f_soros       │    │    │    │    │ ✓  │    │    │
-│ 13f_bridgewater │    │    │    │    │    │ ✓  │    │
-│ 13f_scion       │    │    │    │    │    │    │ ✓  │
-│ news_finance    │ ✓  │    │ ✓  │ ✓  │ ✓  │    │ ✓  │
-│ news_recent     │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │
-│ news_risks      │    │    │    │    │    │ ✓  │ ✓  │
-└─────────────────┴────┴────┴────┴────┴────┴────┴────┘
+┌──────────────────┬────┬────┬────┬────┬────┬────┬────┬────┬────┐
+│ Data Type        │ WB │ BG │ PL │ CW │ GS │ RD │ MB │ JS │ RS │
+├──────────────────┼────┼────┼────┼────┼────┼────┼────┼────┼────┤
+│ income_statements│ ✓  │ ✓  │ ✓  │ ✓  │    │    │ ✓  │    │ ✓  │
+│ balance_sheets   │ ✓  │ ✓  │ ✓  │ ✓  │    │ ✓  │ ✓  │    │    │
+│ cash_flows       │ ✓  │ ✓  │ ✓  │ ✓  │    │ ✓  │ ✓  │    │    │
+│ financial_metrics│ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │
+│ company_facts    │ ✓  │    │ ✓  │ ✓  │    │    │ ✓  │ ✓  │ ✓  │
+│ prices (stock)   │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │
+│ prices (SPY)     │    │    │    │    │    │    │    │ ✓  │    │
+│ prices (sector)  │    │    │    │    │    │    │    │ ✓  │    │
+│ prices (VIX)     │    │    │    │    │    │    │    │ ✓  │    │
+│ insider_trades   │ ✓  │    │ ✓  │    │    │    │ ✓  │    │    │
+│ sec_filings      │ ✓  │ ✓  │ ✓  │ ✓  │    │ ✓  │ ✓  │    │    │
+│ 13f_berkshire    │ ✓  │    │    │    │    │    │    │    │    │
+│ 13f_ark          │    │    │    │ ✓  │    │    │    │    │    │
+│ 13f_soros        │    │    │    │    │ ✓  │    │    │    │    │
+│ 13f_bridgewater  │    │    │    │    │    │ ✓  │    │    │    │
+│ 13f_scion        │    │    │    │    │    │    │ ✓  │    │    │
+│ 13f_renaissance  │    │    │    │    │    │    │    │ ✓  │    │
+│ news_finance     │ ✓  │    │ ✓  │ ✓  │ ✓  │    │ ✓  │    │ ✓  │
+│ news_recent      │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │ ✓  │    │ ✓  │
+│ news_risks       │    │    │    │    │    │ ✓  │ ✓  │    │    │
+│ analyst_estimates│    │    │    │    │    │    │    │    │ ✓  │
+└──────────────────┴────┴────┴────┴────┴────┴────┴────┴────┴────┘
 
-Legend: WB=Buffett, BG=Graham, PL=Lynch, CW=Wood, GS=Soros, RD=Dalio, MB=Burry
+Legend: WB=Buffett, BG=Graham, PL=Lynch, CW=Wood, GS=Soros, RD=Dalio, MB=Burry, JS=Simons, RS=Shiller
 ```
 
 ### 2.2 Data Windows (Extended)
@@ -163,6 +168,11 @@ get_cash_flows(ticker="{TICKER}", period="annual", limit=15)             # 15 ye
 get_financial_metrics(ticker="{TICKER}", period="ttm", limit=8)          # 8 TTM periods
 get_company_facts(ticker="{TICKER}")
 get_prices(ticker="{TICKER}", start_date="{FIVE_YEARS_AGO}", end_date="{TODAY}", interval="day")  # 5 years
+get_prices(ticker="SPY", start_date="{FIVE_YEARS_AGO}", end_date="{TODAY}", interval="day")     # S&P 500 benchmark
+get_prices(ticker="{SECTOR_ETF}", start_date="{FIVE_YEARS_AGO}", end_date="{TODAY}", interval="day")  # Sector ETF
+# SECTOR_TO_ETF mapping: XLK=tech, XLF=financials, XLV=healthcare, XLE=energy, XLY=consumer disc,
+#   XLP=consumer staples, XLI=industrials, XLB=materials, XLRE=real estate, XLC=communication, XLU=utilities
+get_prices(ticker="^VIX", start_date="{FIVE_YEARS_AGO}", end_date="{TODAY}", interval="day")    # VIX volatility (fallback: VIXY)
 get_insider_trades(ticker="{TICKER}", limit=100)                         # 100 records
 
 # SEC Filings
@@ -207,6 +217,12 @@ get_institutional_ownership(
     limit=200,
     report_period_gte=report_period_gte
 )  # Burry - concentrated portfolio
+
+get_institutional_ownership(
+    investor="RENAISSANCE_TECHNOLOGIES_LLC",
+    limit=300,
+    report_period_gte=report_period_gte
+)  # Simons - quant strategies
 
 # Step 2: Get ALL institutional owners of target ticker
 get_institutional_ownership(ticker="{TICKER}", limit=100)
@@ -262,6 +278,7 @@ result = run_analysis(
         "SOROS_FUND_MANAGEMENT_LLC": soros_holdings,
         "BRIDGEWATER_ASSOCIATES_LP": bridgewater_holdings,
         "SCION_ASSET_MANAGEMENT_LLC": scion_holdings,
+        "RENAISSANCE_TECHNOLOGIES_LLC": renaissance_holdings,
     },
     insider_trades=insider_trades_response,
     company_facts=company_facts_response,
@@ -274,6 +291,8 @@ llm_context = result.to_llm_context()
 # Get expert-specific context
 buffett_context = format_for_expert(result, "buffett")
 burry_context = format_for_expert(result, "burry")
+simons_context = format_for_expert(result, "simons")
+shiller_context = format_for_expert(result, "shiller")
 ```
 
 ### 2B.3 Metrics Calculated (NOT from API)
@@ -583,6 +602,37 @@ const dataSubsets = {
     news_items: [...news_finance, ...news_recent, ...news_risks],
     insider_trades: insider_trades,  // Critical for Burry
     holdings_json: scion_holdings.filter(h => h.ticker === ticker)
+  },
+
+  jim_simons: {
+    // Simons focuses on quantitative factor analysis and statistical patterns
+    // Pre-calculated metrics (primary - quant focus)
+    valuation: calculated.valuation,
+    // Context data (price/volume driven)
+    current_price: latest_price,
+    market_cap: company_facts.market_cap,
+    price_history: prices,           // Full 5-year stock price history
+    spy_prices: spy_prices,          // S&P 500 benchmark for beta/correlation
+    sector_prices: sector_prices,    // Sector ETF for relative strength
+    vix_data: vix_data,              // VIX for volatility regime detection
+    filings_content: null,           // Quant approach doesn't use filings
+    news_items: null,                // Quant approach doesn't use news
+    holdings_json: renaissance_holdings.filter(h => h.ticker === ticker)
+  },
+
+  robert_shiller: {
+    // Shiller focuses on behavioral economics and long-term valuation cycles
+    // Pre-calculated metrics (primary - behavioral/valuation focus)
+    valuation: calculated.valuation,
+    growth: calculated.growth,
+    // Context data (macro + sentiment driven)
+    current_price: latest_price,
+    market_cap: company_facts.market_cap,
+    price_history: prices,           // For long-term valuation context
+    filings_content: null,           // Academic approach doesn't use filings
+    news_items: [...news_finance, ...news_recent],  // Sentiment analysis
+    analyst_estimates: analyst_estimates,  // Consensus expectations for contrarian view
+    holdings_json: null              // Academic - no 13-F holdings
   }
 };
 
@@ -597,6 +647,8 @@ const dataSubsets = {
 // │ Soros       │           │         │          │        │      │        │   ✓   │        │
 // │ Dalio       │     ✓     │    ✓    │          │        │  ✓   │        │   ✓   │   ✓    │
 // │ Burry       │     ✓     │    ✓    │    ✓     │   ✓    │      │        │   ✓   │   ✓    │
+// │ Simons      │           │         │          │        │      │        │   ✓   │        │
+// │ Shiller     │           │         │          │        │      │        │   ✓   │   ✓    │
 // └─────────────┴───────────┴─────────┴──────────┴────────┴──────┴────────┴───────┴────────┘
 ```
 
@@ -606,7 +658,7 @@ const dataSubsets = {
 
 ### 3.1 Dispatch Pattern
 
-**CRITICAL:** Spawn ALL 7 experts in a SINGLE message with multiple Task tool calls for true parallelism.
+**CRITICAL:** Spawn ALL 9 experts in a SINGLE message with multiple Task tool calls for true parallelism.
 
 ```
 Use Task tool with:
@@ -643,10 +695,10 @@ For each expert, construct the prompt by:
 
 ### 3.3 Parallel Dispatch Call
 
-Execute this SINGLE message with 7 Task tool invocations:
+Execute this SINGLE message with 9 Task tool invocations:
 
 ```
-// DISPATCH ALL 7 EXPERTS IN PARALLEL - SINGLE MESSAGE
+// DISPATCH ALL 9 EXPERTS IN PARALLEL - SINGLE MESSAGE
 
 Task({
   subagent_type: "general-purpose",
@@ -689,12 +741,24 @@ Task({
   description: "Michael Burry analysis of {TICKER}",
   prompt: constructedBurryPrompt
 })
+
+Task({
+  subagent_type: "general-purpose",
+  description: "Jim Simons analysis of {TICKER}",
+  prompt: constructedSimonsPrompt
+})
+
+Task({
+  subagent_type: "general-purpose",
+  description: "Robert Shiller analysis of {TICKER}",
+  prompt: constructedShillerPrompt
+})
 ```
 
 ### 3.4 Response Collection
 
 After parallel dispatch:
-1. Collect all 7 responses
+1. Collect all 9 responses
 2. Parse JSON from each expert's response
 3. Validate schema compliance
 4. Handle any failures gracefully (continue with N-1 experts)
@@ -797,6 +861,9 @@ print(f"Altman Z-Score: {analysis.altman_z.value}")
 print(f"Overall Quality: {analysis.overall_quality_score}/100")
 
 # Generate expert contexts
+# Note: Processing layer also calculates quant_metrics (factor exposures,
+# statistical arbitrage signals) for Simons and behavioral_metrics
+# (CAPE ratio, sentiment indicators, mean reversion signals) for Shiller
 expert_contexts = {
     "buffett": format_for_expert(result, "buffett"),
     "graham": format_for_expert(result, "graham"),
@@ -805,6 +872,8 @@ expert_contexts = {
     "soros": format_for_expert(result, "soros"),
     "dalio": format_for_expert(result, "dalio"),
     "burry": format_for_expert(result, "burry"),
+    "simons": format_for_expert(result, "simons"),
+    "shiller": format_for_expert(result, "shiller"),
 }
 ```
 
@@ -834,7 +903,9 @@ Experts to dispatch:
   ├─ Cathie Wood     (disruption, gross profitability)
   ├─ George Soros    (reflexivity, sentiment)
   ├─ Ray Dalio       (cycles, stress testing, EVA)
-  └─ Michael Burry   (M-Score, accruals, forensics)
+  ├─ Michael Burry   (M-Score, accruals, forensics)
+  ├─ Jim Simons      (quant factors, statistical patterns)
+  └─ Robert Shiller  (CAPE, behavioral economics)
 
 [REPRESENT] Expert contexts prepared from processing layer.
 ```
@@ -860,12 +931,14 @@ Experts to dispatch:
 [IMPLEMENT] → Spawning George Soros analysis...
 [IMPLEMENT] → Spawning Ray Dalio analysis...
 [IMPLEMENT] → Spawning Michael Burry analysis...
+[IMPLEMENT] → Spawning Jim Simons analysis...
+[IMPLEMENT] → Spawning Robert Shiller analysis...
 
-[IMPLEMENT] All 7 experts dispatched. Awaiting results...
+[IMPLEMENT] All 9 experts dispatched. Awaiting results...
 ```
 
 **Actions:**
-1. Send single message with 7 parallel Task calls
+1. Send single message with 9 parallel Task calls
 2. Wait for all responses
 3. Log progress as each completes
 
@@ -878,6 +951,8 @@ Experts to dispatch:
 [IMPLEMENT] ✓ George Soros complete (signal: {SIGNAL})
 [IMPLEMENT] ✓ Ray Dalio complete (signal: {SIGNAL})
 [IMPLEMENT] ✓ Michael Burry complete (signal: {SIGNAL})
+[IMPLEMENT] ✓ Jim Simons complete (signal: {SIGNAL})
+[IMPLEMENT] ✓ Robert Shiller complete (signal: {SIGNAL})
 
 [IMPLEMENT] All expert analyses received.
 ```
@@ -890,7 +965,7 @@ Experts to dispatch:
 [VALIDATE] Cross-checking expert outputs
 ═══════════════════════════════════════════════════════════
 
-[VALIDATE] Checking JSON schema compliance... {N}/7 valid
+[VALIDATE] Checking JSON schema compliance... {N}/9 valid
 [VALIDATE] Checking for missing required fields... OK
 [VALIDATE] Identifying contradictory assumptions...
 
@@ -1130,7 +1205,7 @@ const consolidation = {
 
 [REFLECT] Formatting markdown report...
 [REFLECT] Populating executive summary...
-[REFLECT] Formatting 7 expert analyses...
+[REFLECT] Formatting 9 expert analyses...
 [REFLECT] Building agreement matrix visualization...
 [REFLECT] Saving JSON to ./reports/{TICKER}_{DATE}.json
 [REFLECT] Analysis complete.
@@ -1155,11 +1230,11 @@ experts.sort((a, b) => b.confidence - a.confidence);
 #### Step 2: Format Agreement Matrix Visualization
 ```javascript
 // ASCII matrix for markdown display
-const matrixHeaders = ["Theme", "WB", "BG", "PL", "CW", "GS", "RD", "MB"];
+const matrixHeaders = ["Theme", "WB", "BG", "PL", "CW", "GS", "RD", "MB", "JS", "RS"];
 const matrixDivider = "|" + matrixHeaders.map(h => "---").join("|") + "|";
 
 const matrixRows = Object.entries(agreementMatrix).map(([theme, experts]) => {
-  const cells = ["WB", "BG", "PL", "CW", "GS", "RD", "MB"].map(abbrev => {
+  const cells = ["WB", "BG", "PL", "CW", "GS", "RD", "MB", "JS", "RS"].map(abbrev => {
     const expertId = abbreviationToExpertId(abbrev);
     const sentiment = experts[expertId];
     return sentiment === "positive" ? "✓" :
@@ -1186,9 +1261,9 @@ function generateSignalBar(count, total, char = "█") {
   return char.repeat(barLength);
 }
 
-const bullishBar = generateSignalBar(signalTally.bullish, 7);
-const neutralBar = generateSignalBar(signalTally.neutral, 7);
-const bearishBar = generateSignalBar(signalTally.bearish, 7);
+const bullishBar = generateSignalBar(signalTally.bullish, 9);
+const neutralBar = generateSignalBar(signalTally.neutral, 9);
+const bearishBar = generateSignalBar(signalTally.bearish, 9);
 ```
 
 #### Step 5: Format Each Expert Section
@@ -1303,7 +1378,9 @@ const jsonReport = {
     cathie_wood: expertOutputs.cathie_wood,
     george_soros: expertOutputs.george_soros,
     ray_dalio: expertOutputs.ray_dalio,
-    michael_burry: expertOutputs.michael_burry
+    michael_burry: expertOutputs.michael_burry,
+    jim_simons: expertOutputs.jim_simons,
+    robert_shiller: expertOutputs.robert_shiller
   },
   consolidation: consolidation,
   quick_metrics: quickMetrics
@@ -1318,7 +1395,7 @@ const reportPath = `./reports/${ticker}_${formatDateForFilename(new Date())}.jso
 Output the formatted markdown report directly to the user. The report should:
 1. Start with the executive summary
 2. Show signal distribution visually
-3. Include all 7 expert analyses in full
+3. Include all 9 expert analyses in full
 4. End with consolidation, risks, and methodology notes
 
 ---
@@ -1378,7 +1455,7 @@ Quick mode still runs the Python processing layer but skips expert dispatch.
 ---
 *Quick lookup generated by financial-researcher v2.0.0*
 *Processing layer: Piotroski, Altman, Beneish, Quality Score*
-*For full 7-guru analysis, run with --full flag*
+*For full 9-guru analysis, run with --full flag*
 ```
 
 ### 5.2 Full Mode Output
@@ -1387,7 +1464,7 @@ Use the template from `templates/consolidated_report_template.md`
 
 Key sections:
 1. Executive Summary with signal tally
-2. Each of 7 expert analyses IN FULL
+2. Each of 9 expert analyses IN FULL
 3. Consolidation with agreement matrix
 4. All risks aggregated
 5. Price target summary
@@ -1426,7 +1503,8 @@ Save to `./reports/{TICKER}_{YYYY-MM-DD}.json`:
     ],
     "thirteenf_holdings": {
       "berkshire_hathaway": {"as_of_date": "2025-09-30", "has_position": true},
-      "ark_invest": {"as_of_date": "2025-12-31", "has_position": false}
+      "ark_invest": {"as_of_date": "2025-12-31", "has_position": false},
+      "renaissance_technologies": {"as_of_date": "2025-09-30", "has_position": false}
     }
   },
   "processing_layer": {
@@ -1538,10 +1616,12 @@ Save to `./reports/{TICKER}_{YYYY-MM-DD}.json`:
     "cathie_wood": { /* complete expert output JSON */ },
     "george_soros": { /* complete expert output JSON */ },
     "ray_dalio": { /* complete expert output JSON */ },
-    "michael_burry": { /* complete expert output JSON */ }
+    "michael_burry": { /* complete expert output JSON */ },
+    "jim_simons": { /* complete expert output JSON */ },
+    "robert_shiller": { /* complete expert output JSON */ }
   },
   "consolidation": {
-    "signal_tally": {"bullish": 4, "neutral": 2, "bearish": 1},
+    "signal_tally": {"bullish": 5, "neutral": 3, "bearish": 1},
     "confidence_weighted_signal": "bullish",
     "confidence_weighted_score": 67,
     "agreement_themes": [
@@ -1645,7 +1725,7 @@ Headers: X-API-KEY: {from environment}
 
 ---
 
-## THE 7 GURUS
+## THE 9 GURUS
 
 ### Value Investors
 | Guru | Focus | Key Criteria | 13-F Source |
@@ -1670,6 +1750,16 @@ Headers: X-API-KEY: {from environment}
 |------|-------|--------------|-------------|
 | **Michael Burry** | Forensics, bear case | Revenue/earnings quality, hidden liabilities, contrarian signals | SCION_ASSET_MANAGEMENT_LLC |
 
+### Quant/Systematic
+| Guru | Nickname | Horizon | Key Output | Focus | 13-F Source |
+|------|----------|---------|------------|-------|-------------|
+| **Jim Simons** | The Quant | Medium-term (1-6 months) | Probability of positive return | Quant factor analysis | RENAISSANCE_TECHNOLOGIES_LLC |
+
+### Academic/Behavioral
+| Guru | Nickname | Horizon | Key Output | Focus | 13-F Source |
+|------|----------|---------|------------|-------|-------------|
+| **Robert Shiller** | The Behavioral Economist | Long-term (5-10 years) | CAPE-implied return forecast | Behavioral economics | (none - academic) |
+
 ---
 
 ## KEY PRINCIPLES (NEVER DEVIATE)
@@ -1684,7 +1774,7 @@ Headers: X-API-KEY: {from environment}
 
 5. **Visible DRIVER**: Show all stage markers so user sees the methodology in action.
 
-6. **Parallel Dispatch**: ALL 7 experts spawn in single message for true parallelism.
+6. **Parallel Dispatch**: ALL 9 experts spawn in single message for true parallelism.
 
 7. **Expert-Driven Data**: Each guru gets exactly what they need, fetched once as union.
 
@@ -1716,7 +1806,7 @@ Headers: X-API-KEY: {from environment}
    - Fetch financial statements (15 years annual, 20 quarters)
    - Fetch metrics and market data
    - Fetch SEC filings
-   - Fetch 13-F holdings for 5 investors (3-year history)
+   - Fetch 13-F holdings for 6 investors (3-year history)
    - Fetch news and context from Tavily
 
    **Expected output:**
@@ -1791,7 +1881,7 @@ Headers: X-API-KEY: {from environment}
    ```
 
 6. **[IMPLEMENT] Phase** (60-180 seconds):
-   - Spawn 7 Task subagents in parallel
+   - Spawn 9 Task subagents in parallel
    - Each expert receives pre-calculated metrics from processing layer
    - Wait for all to complete
 
@@ -1800,7 +1890,7 @@ Headers: X-API-KEY: {from environment}
    [IMPLEMENT] → Spawning Warren Buffett analysis...
    [IMPLEMENT] → Spawning Ben Graham analysis...
    ...
-   [IMPLEMENT] All 7 experts dispatched. Awaiting results...
+   [IMPLEMENT] All 9 experts dispatched. Awaiting results...
 
    [IMPLEMENT] ✓ Warren Buffett complete (signal: bullish)
    [IMPLEMENT] ✓ Ben Graham complete (signal: neutral)
@@ -1813,7 +1903,7 @@ Headers: X-API-KEY: {from environment}
 
    **Expected output:**
    ```
-   [VALIDATE] Checking JSON schema compliance... 7/7 valid
+   [VALIDATE] Checking JSON schema compliance... 9/9 valid
    [VALIDATE] Checking for missing required fields... OK
    [VALIDATE] Consensus strength: MODERATE
    ```
@@ -1852,7 +1942,7 @@ After test completes, verify:
 - [ ] **DuPont 5-factor breakdown** (ROE components)
 
 **Expert Outputs:**
-- [ ] **All 7 experts returned valid JSON**
+- [ ] **All 9 experts returned valid JSON**
 - [ ] **Each expert has unique signal/confidence** (not identical outputs)
 - [ ] **Experts reference pre-calculated metrics** (F-Score, Z-Score mentioned)
 - [ ] **Thesis text is substantial** (3-5 sentences, not generic)
