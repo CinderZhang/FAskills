@@ -78,6 +78,8 @@ from .data_extractor import (
     PriceData,
     HoldingsData,
     InsiderData,
+    BenchmarkData,
+    get_sector_etf,
     extract_company_data,
     get_current_and_previous,
 )
@@ -127,6 +129,26 @@ from .metrics_calculator import (
     calculate_quality_score,
 )
 
+# Quant metrics (Simons)
+from .quant_metrics import (
+    momentum_score,
+    volatility_metrics,
+    mean_reversion_signals,
+    factor_exposure,
+    statistical_anomalies,
+    sector_relative_strength,
+    correlation_regime,
+    liquidity_metrics,
+    return_distribution,
+)
+
+# Behavioral metrics (Shiller)
+from .behavioral_metrics import (
+    cape_ratio,
+    bubble_indicators,
+    narrative_momentum_score,
+)
+
 # Legacy exports from financial_metrics.py (for backwards compatibility)
 from .financial_metrics import (
     PiotroskiResult,
@@ -156,7 +178,7 @@ from .financial_metrics import (
     interpret_score,
 )
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     # Main entry point
@@ -172,6 +194,7 @@ __all__ = [
     "PriceData",
     "HoldingsData",
     "InsiderData",
+    "BenchmarkData",
     "MetricResult",
     "BenchmarkResult",
     "ComprehensiveAnalysis",
@@ -183,6 +206,7 @@ __all__ = [
     # Extraction
     "extract_company_data",
     "get_current_and_previous",
+    "get_sector_etf",
 
     # Composite scores
     "piotroski_f_score",
@@ -218,6 +242,22 @@ __all__ = [
     # Summary
     "aggregate_flags",
     "calculate_quality_score",
+
+    # Quant metrics
+    "momentum_score",
+    "volatility_metrics",
+    "mean_reversion_signals",
+    "factor_exposure",
+    "statistical_anomalies",
+    "sector_relative_strength",
+    "correlation_regime",
+    "liquidity_metrics",
+    "return_distribution",
+
+    # Behavioral metrics
+    "cape_ratio",
+    "bubble_indicators",
+    "narrative_momentum_score",
 
     # Legacy (backwards compatibility)
     "PiotroskiResult",
