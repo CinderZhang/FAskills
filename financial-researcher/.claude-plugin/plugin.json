@@ -1,7 +1,7 @@
 {
   "name": "financial-researcher",
-  "description": "Professional-grade autonomous financial analyst leveraging 7 legendary investor perspectives (Buffett, Graham, Lynch, Wood, Soros, Dalio, Burry). Guided by DRIVER methodology.",
-  "version": "2.0.0",
+  "description": "Professional-grade autonomous financial analyst leveraging 9 legendary investor perspectives (Buffett, Graham, Lynch, Wood, Soros, Dalio, Burry, Simons, Shiller). Guided by DRIVER methodology.",
+  "version": "2.1.0",
   "author": {
     "name": "FAskills"
   },
@@ -9,7 +9,7 @@
   "skills": [
     {
       "name": "financial-researcher",
-      "description": "Analyze any stock with 7 legendary investor perspectives",
+      "description": "Analyze any stock with 9 legendary investor perspectives",
       "command": "/financial-researcher",
       "file": "../SKILL.md"
     }
