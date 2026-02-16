@@ -50,6 +50,22 @@ from .metrics_calculator import (
     aggregate_flags,
     calculate_quality_score,
 )
+from .quant_metrics import (
+    momentum_score,
+    volatility_metrics,
+    mean_reversion_signals,
+    factor_exposure as calc_factor_exposure,
+    statistical_anomalies as calc_statistical_anomalies,
+    sector_relative_strength as calc_sector_relative_strength,
+    correlation_regime as calc_correlation_regime,
+    liquidity_metrics,
+    return_distribution as calc_return_distribution,
+)
+from .behavioral_metrics import (
+    cape_ratio,
+    bubble_indicators as calc_bubble_indicators,
+    narrative_momentum_score,
+)
 
 
 @dataclass
@@ -187,6 +203,63 @@ class AnalysisResult:
                 lines.append(f"Sustainable Growth Rate: {ca.sustainable_growth.value}%")
                 lines.append(f"Interpretation: {ca.sustainable_growth.interpretation}")
                 lines.append("")
+
+            # Quant Metrics
+            if any([ca.momentum, ca.volatility, ca.mean_reversion, ca.factor_exposure]):
+                lines.append("## Quant Metrics")
+
+                if ca.momentum:
+                    lines.append(f"### Momentum: {ca.momentum.value}%")
+                    lines.append(f"Interpretation: {ca.momentum.interpretation}")
+                    lines.append("")
+
+                if ca.volatility:
+                    lines.append(f"### Volatility (20d annualized): {ca.volatility.value}%")
+                    lines.append(f"Regime: {ca.volatility.components.get('regime', 'N/A')}")
+                    lines.append(f"Interpretation: {ca.volatility.interpretation}")
+                    lines.append("")
+
+                if ca.mean_reversion:
+                    lines.append(f"### Mean Reversion Score: {ca.mean_reversion.value}")
+                    lines.append(f"Interpretation: {ca.mean_reversion.interpretation}")
+                    lines.append("")
+
+                if ca.factor_exposure:
+                    lines.append(f"### Factor Exposure: {ca.factor_exposure.value}")
+                    lines.append(f"Interpretation: {ca.factor_exposure.interpretation}")
+                    lines.append("")
+
+                if ca.sector_relative_strength:
+                    lines.append(f"### Relative Strength vs SPY: {ca.sector_relative_strength.value}%")
+                    lines.append(f"Interpretation: {ca.sector_relative_strength.interpretation}")
+                    lines.append("")
+
+                if ca.return_distribution:
+                    lines.append(f"### Risk/Return (Sharpe): {ca.return_distribution.value}")
+                    lines.append(f"Max Drawdown: {ca.return_distribution.components.get('max_drawdown', 'N/A')}%")
+                    lines.append(f"Interpretation: {ca.return_distribution.interpretation}")
+                    lines.append("")
+
+            # Behavioral Metrics
+            if any([ca.cape, ca.bubble_indicators]):
+                lines.append("## Behavioral/Valuation Metrics")
+
+                if ca.cape:
+                    lines.append(f"### CAPE Ratio: {ca.cape.value}")
+                    lines.append(f"Excess CAPE Yield: {ca.cape.components.get('excess_cape_yield', 'N/A')}%")
+                    lines.append(f"Implied 10yr Real Return: {ca.cape.components.get('implied_10yr_real_return', 'N/A')}%")
+                    lines.append(f"Interpretation: {ca.cape.interpretation}")
+                    lines.append("")
+
+                if ca.bubble_indicators:
+                    lines.append(f"### Bubble Score: {ca.bubble_indicators.value}/100")
+                    lines.append(f"Interpretation: {ca.bubble_indicators.interpretation}")
+                    lines.append("")
+
+                if ca.narrative_momentum:
+                    lines.append(f"### Narrative Momentum: {ca.narrative_momentum.value}")
+                    lines.append(f"Interpretation: {ca.narrative_momentum.interpretation}")
+                    lines.append("")
 
             # Red/Green Flags
             if ca.red_flags:
@@ -439,6 +512,104 @@ def calculate_all_metrics(company: CompanyData, wacc: float = 0.10) -> Comprehen
         earnings = [f.net_income for f in reversed(company.financials_annual)]
         analysis.earnings_trend = analyze_trend(earnings, "Earnings")
 
+    # === QUANT METRICS (Simons) ===
+
+    if company.price.price_history:
+        try:
+            analysis.momentum = momentum_score(company.price.price_history)
+        except Exception:
+            pass
+
+        try:
+            analysis.volatility = volatility_metrics(
+                company.price.price_history,
+                vix_prices=company.benchmarks.vix_prices if hasattr(company, 'benchmarks') else None,
+            )
+        except Exception:
+            pass
+
+        try:
+            analysis.mean_reversion = mean_reversion_signals(company.price.price_history)
+        except Exception:
+            pass
+
+        try:
+            analysis.statistical_anomalies = calc_statistical_anomalies(
+                company.price.price_history,
+                earnings_values=[f.net_income for f in reversed(company.financials_annual)] if company.financials_annual else None,
+            )
+        except Exception:
+            pass
+
+        try:
+            analysis.liquidity = liquidity_metrics(company.price.price_history)
+        except Exception:
+            pass
+
+        try:
+            analysis.return_distribution = calc_return_distribution(company.price.price_history)
+        except Exception:
+            pass
+
+    # Factor exposure (uses API metrics + momentum)
+    try:
+        mom_12m = analysis.momentum.components.get("momentum_12m_skip1m", 0) / 100 if analysis.momentum else None
+        analysis.factor_exposure = calc_factor_exposure(
+            pe_ratio=company.metrics.pe_ratio,
+            pb_ratio=company.metrics.pb_ratio,
+            roe=company.metrics.roe,
+            accrual_ratio=analysis.sloan_accrual.value / 100 if analysis.sloan_accrual else None,
+            market_cap=company.price.market_cap,
+            momentum_12m=mom_12m,
+        )
+    except Exception:
+        pass
+
+    # Relative strength and correlation (need benchmark data)
+    if hasattr(company, 'benchmarks') and company.benchmarks.spy_prices:
+        try:
+            analysis.sector_relative_strength = calc_sector_relative_strength(
+                company.price.price_history,
+                company.benchmarks.sector_etf_prices or company.benchmarks.spy_prices,
+                company.benchmarks.spy_prices,
+            )
+        except Exception:
+            pass
+
+        try:
+            analysis.correlation_regime = calc_correlation_regime(
+                company.price.price_history,
+                company.benchmarks.spy_prices,
+            )
+        except Exception:
+            pass
+
+    # === BEHAVIORAL METRICS (Shiller) ===
+
+    # CAPE ratio
+    if company.financials_annual and company.price.current_price > 0:
+        try:
+            earnings_hist = [f.net_income for f in reversed(company.financials_annual)]
+            shares = company.financials_annual[0].shares_outstanding or company.price.shares_outstanding
+            analysis.cape = cape_ratio(
+                earnings_history=earnings_hist,
+                current_price=company.price.current_price,
+                shares_outstanding=shares,
+            )
+        except Exception:
+            pass
+
+    # Bubble indicators
+    if company.price.price_history:
+        try:
+            earnings_hist = [f.net_income for f in reversed(company.financials_annual)] if company.financials_annual else None
+            analysis.bubble_indicators = calc_bubble_indicators(
+                company.price.price_history,
+                earnings_history=earnings_hist,
+            )
+        except Exception:
+            pass
+
     # === SUMMARY ===
 
     # Aggregate flags
@@ -545,7 +716,7 @@ def format_for_expert(result: AnalysisResult, expert_type: str) -> str:
 
     Args:
         result: Complete analysis result
-        expert_type: One of "buffett", "graham", "lynch", "wood", "soros", "dalio", "burry"
+        expert_type: One of "buffett", "graham", "lynch", "wood", "soros", "dalio", "burry", "simons", "shiller"
 
     Returns:
         Formatted string context for the expert
@@ -590,6 +761,19 @@ def format_for_expert(result: AnalysisResult, expert_type: str) -> str:
             f"- Beneish M-Score (Manipulation): {result.comprehensive_analysis.beneish_m.value if result.comprehensive_analysis and result.comprehensive_analysis.beneish_m else 'N/A'}",
             f"- Sloan Accrual Ratio: {result.comprehensive_analysis.sloan_accrual.value if result.comprehensive_analysis and result.comprehensive_analysis.sloan_accrual else 'N/A'}%",
             f"- All Red Flags: {len(result.comprehensive_analysis.red_flags) if result.comprehensive_analysis else 0}",
+        ],
+        "simons": [
+            "\n## Simons-Relevant Highlights",
+            f"- Momentum: See quant metrics above",
+            f"- Volatility Regime: {result.comprehensive_analysis.volatility.components.get('regime', 'N/A') if result.comprehensive_analysis and result.comprehensive_analysis.volatility else 'N/A'}",
+            f"- Factor Exposure: {result.comprehensive_analysis.factor_exposure.value if result.comprehensive_analysis and result.comprehensive_analysis.factor_exposure else 'N/A'}",
+            f"- Relative Strength vs SPY: {result.comprehensive_analysis.sector_relative_strength.value if result.comprehensive_analysis and result.comprehensive_analysis.sector_relative_strength else 'N/A'}%",
+        ],
+        "shiller": [
+            "\n## Shiller-Relevant Highlights",
+            f"- CAPE Ratio: {result.comprehensive_analysis.cape.value if result.comprehensive_analysis and result.comprehensive_analysis.cape else 'N/A'}",
+            f"- Bubble Score: {result.comprehensive_analysis.bubble_indicators.value if result.comprehensive_analysis and result.comprehensive_analysis.bubble_indicators else 'N/A'}/100",
+            f"- Narrative Momentum: {result.comprehensive_analysis.narrative_momentum.value if result.comprehensive_analysis and result.comprehensive_analysis.narrative_momentum else 'N/A'}",
         ],
     }
 

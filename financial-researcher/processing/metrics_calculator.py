@@ -1153,6 +1153,22 @@ class ComprehensiveAnalysis:
     revenue_trend: Optional[MetricResult] = None
     earnings_trend: Optional[MetricResult] = None
 
+    # Quant Metrics (Simons)
+    momentum: Optional[MetricResult] = None
+    volatility: Optional[MetricResult] = None
+    mean_reversion: Optional[MetricResult] = None
+    factor_exposure: Optional[MetricResult] = None
+    statistical_anomalies: Optional[MetricResult] = None
+    sector_relative_strength: Optional[MetricResult] = None
+    correlation_regime: Optional[MetricResult] = None
+    liquidity: Optional[MetricResult] = None
+    return_distribution: Optional[MetricResult] = None
+
+    # Behavioral Metrics (Shiller)
+    cape: Optional[MetricResult] = None
+    bubble_indicators: Optional[MetricResult] = None
+    narrative_momentum: Optional[MetricResult] = None
+
     # Summary
     red_flags: List[str] = field(default_factory=list)
     green_flags: List[str] = field(default_factory=list)
@@ -1166,7 +1182,11 @@ def aggregate_flags(analysis: ComprehensiveAnalysis) -> Tuple[List[str], List[st
 
     for field_name in ['piotroski', 'altman_z', 'ohlson_o', 'beneish_m',
                        'sloan_accrual', 'fcf_conversion', 'shareholder_yield',
-                       'eva', 'owner_earnings', 'dupont', 'sustainable_growth']:
+                       'eva', 'owner_earnings', 'dupont', 'sustainable_growth',
+                       'momentum', 'volatility', 'mean_reversion', 'factor_exposure',
+                       'statistical_anomalies', 'sector_relative_strength',
+                       'correlation_regime', 'liquidity', 'return_distribution',
+                       'cape', 'bubble_indicators', 'narrative_momentum']:
         result = getattr(analysis, field_name, None)
         if result and hasattr(result, 'flags'):
             for flag in result.flags:
