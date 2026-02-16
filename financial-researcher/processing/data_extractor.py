@@ -172,6 +172,38 @@ class InsiderData:
 
 
 @dataclass
+class BenchmarkData:
+    """Benchmark price data for relative analysis."""
+    spy_prices: List[Dict[str, Any]] = field(default_factory=list)  # S&P 500
+    sector_etf_ticker: str = ""
+    sector_etf_prices: List[Dict[str, Any]] = field(default_factory=list)
+    vix_prices: List[Dict[str, Any]] = field(default_factory=list)
+
+
+SECTOR_TO_ETF = {
+    "technology": "XLK",
+    "information technology": "XLK",
+    "healthcare": "XLV",
+    "health care": "XLV",
+    "financials": "XLF",
+    "consumer discretionary": "XLY",
+    "consumer staples": "XLP",
+    "industrials": "XLI",
+    "energy": "XLE",
+    "materials": "XLB",
+    "utilities": "XLU",
+    "real estate": "XLRE",
+    "communication services": "XLC",
+    "telecommunications": "XLC",
+}
+
+
+def get_sector_etf(sector: str) -> str:
+    """Map company sector to corresponding sector ETF ticker."""
+    return SECTOR_TO_ETF.get(sector.lower().strip(), "SPY")
+
+
+@dataclass
 class CompanyData:
     """Complete extracted data for a company."""
     ticker: str
@@ -193,6 +225,9 @@ class CompanyData:
 
     # Analyst estimates
     eps_estimates: Dict[str, float] = field(default_factory=dict)  # keyed by period
+
+    # Benchmark data (for relative/quant analysis)
+    benchmarks: BenchmarkData = field(default_factory=BenchmarkData)
 
     # Data quality
     data_completeness: float = 1.0
@@ -450,6 +485,11 @@ def extract_company_data(
     insider_trades: List[Dict[str, Any]] = None,
     analyst_estimates: List[Dict[str, Any]] = None,
     company_facts: Dict[str, Any] = None,
+    # Benchmark data for quant analysis
+    spy_prices: List[Dict[str, Any]] = None,
+    sector_etf_prices: List[Dict[str, Any]] = None,
+    sector_etf_ticker: str = "",
+    vix_prices: List[Dict[str, Any]] = None,
 ) -> CompanyData:
     """
     Extract all data for a company from raw API responses.
@@ -585,6 +625,14 @@ def extract_company_data(
                 filled_fields += 1
 
     company.data_completeness = filled_fields / total_fields if total_fields > 0 else 0
+
+    # Extract benchmark data
+    company.benchmarks = BenchmarkData(
+        spy_prices=spy_prices or [],
+        sector_etf_ticker=sector_etf_ticker,
+        sector_etf_prices=sector_etf_prices or [],
+        vix_prices=vix_prices or [],
+    )
 
     return company
 
