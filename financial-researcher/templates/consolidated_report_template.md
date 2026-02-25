@@ -157,7 +157,7 @@ This analysis was generated using the DRIVER Framework:
 
 1. **[DISCOVER]** Gathered financial data, news, and 13-F holdings
 2. **[REPRESENT]** Planned analysis approach and expert dispatch
-3. **[IMPLEMENT]** Ran 7 expert analyses in parallel
+3. **[IMPLEMENT]** Ran 9 expert analyses in parallel
 4. **[VALIDATE]** Cross-checked signals and identified contradictions
 5. **[EVOLVE]** Consolidated insights while preserving all individual analyses
 6. **[REFLECT]** Generated this report and saved JSON output
